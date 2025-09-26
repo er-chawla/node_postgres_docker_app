@@ -1,0 +1,55 @@
+version: "3.8"
+services:
+  backend:
+    build: ./backend
+    ports:
+      - ${PORT}:${PORT}
+    environment:
+      PORT: ${PORT}
+      DB_HOST: ${DB_HOST}
+      DB_USER: ${DB_USER}
+      DB_NAME: ${DB_NAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_PORT: ${DB_PORT}
+    depends_on:
+      - postgres
+    networks:
+      - my-custom-networks
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: my-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - ${DB_PORT}:${DB_PORT}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    networks:
+      - my-custom-networks
+
+  pgadmin:
+    image: elestio/pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PG_ADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PG_ADMIN_PASSWORD}
+      PGADMIN_LISTEN_PORT: ${PG_ADMIN_LISTEN_PORT}
+    ports:
+      - ${PG_ADMIN_EXPOSE_PORT}:${PG_ADMIN_LISTEN_PORT}
+    volumes:
+      - ./servers.json:/pgadmin4/servers.json
+    networks:
+      - my-custom-networks
+    depends_on:
+      - postgres
+volumes:
+  pgdata:
+
+networks:
+  my-custom-networks:
+    driver: bridge
